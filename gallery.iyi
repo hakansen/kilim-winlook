@@ -1,0 +1,135 @@
+# Every component in one window: iyi run gallery.iyi
+# SHOT=<folder> writes pictures of it instead (light, dark, dialog) and exits.
+
+module gallery
+
+import github.com/tuntii/kilim
+import github.com/tuntii/kilim/kilim/theme::{LIGHT, DARK}
+import github.com/tuntii/kilim/kilim/widget::{Widget}
+import github.com/tuntii/kilim/kilim/window::{Window}
+import ui/badge::{badge, BadgeVariant}
+import ui/button::{button, ButtonVariant}
+import ui/card::{card}
+import ui/dialog::{dialog}
+import ui/input::{input}
+import ui/money::{money_input}
+import ui/table::{table, cell, Cell, Column, Table}
+import ui/windows::{use_segoe_ui, look_native}
+
+class Gallery
+  property win : Window? = nil
+  getter rows : Array(Array(Cell)) = [
+    [cell("Çınar Building"), cell("Paid"), cell("₺1,250", 1250.0)],
+    [cell("Ilgaz Travel"), cell("Pending"), cell("₺840", 840.0)],
+    [cell("İnci Stationery"), cell("Overdue"), cell("₺12,400", 12400.0)],
+    [cell("Cem Motors"), cell("Paid"), cell("₺3,175", 3175.0)],
+    [cell("Şahin Foods"), cell("Pending"), cell("₺560", 560.0)],
+    [cell("Zeytin Café"), cell("Paid"), cell("₺2,090", 2090.0)],
+  ]
+
+  def add_customer : Nil
+    return unless w = @win
+    name = input("Customer name", "e.g. Deniz Market", hint: "The name on the invoice.")
+    dialog(w.ui, "New customer", [name] of Widget, description: "Adds a customer to the list.", action: "Add", cancel: "Cancel") do
+      if name.text.strip.empty?
+        name.error = "Type a name."
+        false
+      else
+        @rows << [cell(name.text.strip), cell("Pending"), cell("₺0", 0.0)]
+        @table.fill(@rows)
+        true
+      end
+    end
+  end
+
+  def remove_selected : Nil
+    return unless (w = @win) && (i = @table.selected)
+    dialog(w.ui, "Delete customer", description: "#{@rows[i][0].text} will leave the list.", action: "Delete", cancel: "Cancel", destructive: true) do
+      @rows.delete_at(i)
+      @table.fill(@rows)
+      true
+    end
+  end
+
+  getter table : Table
+
+  def initialize
+    @table = table([Column.new("Customer", 2_f32), Column.new("Status"), Column.new("Amount", right: true)], @rows)
+  end
+
+  def paint(dark : Bool) : Nil
+    if w = @win
+      w.palette = dark ? DARK : LIGHT
+    end
+  end
+
+  def root : Widget
+    dark = Kilim.toggle("Dark", on_change: ->(on : Bool) { paint(on); nil })
+    email = input("Email", "name@example.com", hint: "Used only to sign in.")
+    broken = input("Phone", mask: "0599 999 99 99")
+    broken.text = "0532123"
+    broken.error = "The number is not complete."
+    price = money_input("Amount")
+    price.currency = "€"
+    price.amount = 125000_i64
+    left = Kilim.column([
+      card("Button", [
+        Kilim.row([
+          button("Save") { nil },
+          button("Outline", ButtonVariant::Outline) { nil },
+        ] of Widget, spacing: 8),
+        Kilim.row([
+          button("Ghost", ButtonVariant::Ghost) { nil },
+          button("Delete", ButtonVariant::Destructive) { nil },
+          button("Disabled", disabled: true) { nil },
+        ] of Widget, spacing: 8),
+      ] of Widget),
+      card("Badge", [
+        Kilim.row([
+          badge("New"),
+          badge("Draft", BadgeVariant::Secondary),
+          badge("Pending", BadgeVariant::Outline),
+          badge("Overdue", BadgeVariant::Destructive),
+        ] of Widget, spacing: 8),
+      ] of Widget),
+      card("Input", [email, broken, price] of Widget),
+    ] of Widget, spacing: 16, sizing: Kilim.fixed(340))
+    right = card("Table and Dialog", [
+      @table,
+      Kilim.row([
+        button("Add customer") { add_customer },
+        button("Delete selected", ButtonVariant::Outline) { remove_selected },
+      ] of Widget, spacing: 8),
+    ] of Widget, description: "A heading sorts. Select a row with the mouse or the arrow keys.", sizing: Kilim.fill)
+    Kilim.column([
+      Kilim.row([Kilim.label("kilim-winlook", classes: "title"), Kilim.row(sizing: Kilim.fill), dark] of Widget),
+      Kilim.row([left, right] of Widget, spacing: 16, sizing: Kilim.fill),
+    ] of Widget, padding: 24, spacing: 16)
+  end
+end
+
+def main : Int32
+  use_segoe_ui
+  app = Gallery.new
+  win = Kilim.window("kilim-winlook gallery", 780, 640, app.root)
+  app.win = win
+  look_native(win, 780, 640)
+  if dir = ENV["SHOT"]?
+    win.step
+    app.table.sort_by(0)
+    win.step
+    win.screenshot("#{dir}/light.bmp")
+    win.palette = DARK
+    win.step
+    win.screenshot("#{dir}/dark.bmp")
+    app.add_customer
+    win.step
+    win.screenshot("#{dir}/dialog.bmp")
+    win.close
+  else
+    win.run
+  end
+  0
+end
+
+exit main

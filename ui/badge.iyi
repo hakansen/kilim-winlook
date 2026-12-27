@@ -1,0 +1,49 @@
+# A short status in a pill. It keeps its own size in a wider or taller slot.
+
+module ui/badge
+
+import std/float
+import github.com/tuntii/kilim/kilim/canvas::{Canvas}
+import github.com/tuntii/kilim/kilim/geom::{Rect, Size}
+import github.com/tuntii/kilim/kilim/widget::{Widget}
+
+pub enum BadgeVariant
+  Primary
+  Secondary
+  Outline
+  Destructive
+end
+
+pub class Badge < Widget
+  getter text : String
+
+  def initialize(@text : String, variant : BadgeVariant = BadgeVariant::Primary)
+    add_class(variant.to_s.downcase)
+  end
+
+  pub def style_type : String
+    "badge"
+  end
+
+  pub def text=(s : String) : Nil
+    @text = s
+    invalidate
+  end
+
+  pub def preferred(c : Canvas) : Size
+    s = style
+    Size.new(c.measure(@text, s.font).w + s.padding.l + s.padding.r, c.line_height(s.font) + s.padding.t + s.padding.b)
+  end
+
+  pub def draw(c : Canvas) : Nil
+    s = style
+    size = cached_preferred(c)
+    pill = Rect.new(bounds.x, bounds.y + (bounds.h - size.h) / 2, size.w, size.h)
+    s.paint_box(c, pill, s.radius)
+    c.text(pill.x + s.padding.l, pill.y + s.padding.t, @text, s.color, s.font)
+  end
+end
+
+pub def badge(text : String, variant : BadgeVariant = BadgeVariant::Primary) : Badge
+  Badge.new(text, variant)
+end

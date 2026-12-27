@@ -1,0 +1,74 @@
+# A text field with its label above it, and a hint or an error below.
+
+module ui/input
+
+import github.com/tuntii/kilim
+import github.com/tuntii/kilim/kilim/box::{Box, Axis}
+import github.com/tuntii/kilim/kilim/label::{Label}
+import github.com/tuntii/kilim/kilim/mask_field::{MaskField}
+import github.com/tuntii/kilim/kilim/textbox::{Textbox}
+import github.com/tuntii/kilim/kilim/widget::{Widget, Sizing}
+
+pub class Input < Box
+  getter box : Textbox
+  getter error : String = ""
+
+  # `lead` stands before the field, in one row with it.
+  def initialize(label : String, @box : Textbox, @hint : String, lead : Widget? = nil)
+    @box.spoken_name = label
+    field = @box.as(Widget)
+    if lead
+      @box.sizing = Kilim.fill
+      field = Kilim.row([lead, @box] of Widget, spacing: 5, sizing: Kilim.fit)
+    else
+      @box.sizing = Kilim.fit
+    end
+    @note = Kilim.label(@hint, wrap: true, muted: true)
+    @note.visible = !@hint.empty?
+    super(Axis::Column, [Kilim.label(label), field, @note] of Widget, sizing: Kilim.fill)
+    add_class("field")
+  end
+
+  pub def text : String
+    @box.text
+  end
+
+  pub def text=(s : String) : Nil
+    @box.text = s
+  end
+
+  # Whether the mask is filled; true without one.
+  pub def complete? : Bool
+    b = @box
+    b.is_a?(MaskField) ? b.complete? : true
+  end
+
+  # Shown in place of the hint; "" takes it away.
+  pub def error=(message : String) : Nil
+    @error = message
+    bad = !message.empty?
+    @note.text = bad ? message : @hint
+    @note.visible = bad || !@hint.empty?
+    if bad
+      @box.add_class("invalid")
+      @note.remove_class("muted")
+      @note.add_class("error")
+    else
+      @box.remove_class("invalid")
+      @note.remove_class("error")
+      @note.add_class("muted")
+    end
+  end
+
+  @hint : String
+  @note : Label
+end
+
+# `mask` is a pattern such as "0599 999 99 99"; see kilim's mask_field.
+# In a column give it `sizing: Kilim.fit`; `fill` is for sharing a row.
+pub def input(label : String, placeholder : String = "", hint : String = "", sizing : Sizing = Sizing.fit, on_change : (String -> Nil)? = nil, mask : String = "") : Input
+  box = mask.empty? ? Textbox.new(placeholder, on_change: on_change) : MaskField.new(mask, placeholder, on_change)
+  w = Input.new(label, box, hint)
+  w.sizing = sizing
+  w
+end

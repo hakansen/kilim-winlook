@@ -1,0 +1,13 @@
+module ui/card
+
+import github.com/tuntii/kilim
+import github.com/tuntii/kilim/kilim/panel::{Panel}
+import github.com/tuntii/kilim/kilim/widget::{Widget, Sizing}
+
+pub def card(title : String, children : Array(Widget), description : String = "", sizing : Sizing = Sizing.fit) : Panel
+  heading = [Kilim.label(title, classes: "title")] of Widget
+  heading << Kilim.label(description, wrap: true, muted: true) unless description.empty?
+  all = [Kilim.column(heading, classes: "heading")] of Widget
+  children.each { |w| all << w }
+  Kilim.panel(all, classes: "card", sizing: sizing)
+end

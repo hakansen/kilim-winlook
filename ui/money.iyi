@@ -1,0 +1,87 @@
+# An amount of money with a dropdown for its currency. Each currency is a pattern of
+# kilim's mask_field, which says where its symbol stands and how the number is written.
+
+module ui/money
+
+import github.com/tuntii/kilim
+import github.com/tuntii/kilim/kilim/dropdown::{Dropdown}
+import github.com/tuntii/kilim/kilim/mask_field::{MaskField}
+import github.com/tuntii/kilim/kilim/widget::{Sizing}
+import ui/input::{Input}
+
+pub CURRENCIES = ["₺#.##0,00", "$#,##0.00", "#.##0,00 €", "£#,##0.00"]
+
+# The symbol of a pattern.
+pub def symbol(pattern : String) : String
+  pattern.chars.reject { |ch| "#0.,".includes?(ch.to_s) || ch.whitespace? }.join
+end
+
+pub class MoneyInput < Input
+  getter picker : Dropdown
+
+  def initialize(label : String, hint : String, @currencies : Array(String), @on_value : (Int64?, String -> Nil)?)
+    # Filled below: the field takes its callback only as it is made.
+    changed = [] of (-> Nil)
+    @amount = MaskField.new(@currencies[0], on_change: ->(s : String) { changed.each { |f| f.call }; nil })
+    @picker = Kilim.dropdown(@currencies.map { |p| symbol(p) })
+    @picker.spoken_name = "#{label}, currency"
+    super(label, @amount, hint, @picker)
+    changed << -> { tell_change }
+    @picker.on_change = ->(i : Int32) do
+      @amount.pattern = @currencies[i]
+      tell_change
+    end
+  end
+
+  # What is said of a pasted text that is no amount.
+  pub def explain=(f : (String -> String)?) : Nil
+    @amount.explain = f
+  end
+
+  # In the currency's smallest unit, as kuruş; nil while nothing is typed.
+  pub def amount : Int64?
+    @amount.amount
+  end
+
+  # Does not call on_change, and neither does currency=.
+  pub def amount=(n : Int64?) : Nil
+    @amount.amount = n
+    @told = {amount, currency}
+  end
+
+  # Its symbol.
+  pub def currency : String
+    symbol(@amount.pattern)
+  end
+
+  pub def currency=(s : String) : Nil
+    i = @currencies.index { |p| symbol(p) == s }
+    raise "money_input: #{s} is not one of its currencies" unless i
+    @picker.selected = i
+    @amount.pattern = @currencies[i]
+    @told = {amount, currency}
+  end
+
+  # Not for a change of the text alone, as from ₺5 to ₺5,00.
+  def tell_change : Nil
+    now = {amount, currency}
+    return if now == @told
+    @told = now
+    if f = @on_value
+      f.call(now[0], now[1])
+    end
+  end
+
+  @amount : MaskField
+  @currencies : Array(String)
+  @on_value : (Int64?, String -> Nil)?
+  @told : Tuple(Int64?, String)? = nil
+end
+
+# `on_change` gets the amount in the smallest unit and the currency's symbol. Another
+# currency writes the same amount its own way; it is not converted.
+pub def money_input(label : String, hint : String = "", currencies : Array(String) = CURRENCIES, sizing : Sizing = Sizing.fit, on_change : (Int64?, String -> Nil)? = nil) : MoneyInput
+  w = MoneyInput.new(label, hint, currencies, on_change)
+  w.sizing = sizing
+  w
+end
