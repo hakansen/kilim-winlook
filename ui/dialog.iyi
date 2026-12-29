@@ -30,7 +30,7 @@ pub class Dialog < Box
     kids = [Kilim.column(heading, classes: "heading")] of Widget
     content.each { |w| kids << w }
     @cancel.visible = !cancel_text.empty?
-    kids << Kilim.row([Kilim.row(sizing: Kilim.fill), @action, @cancel] of Widget, spacing: 8)
+    kids << Kilim.row([Kilim.row(sizing: Kilim.fill), @action, @cancel] of Widget, spacing: 6)
     super(Axis::Column, kids)
   end
 
@@ -63,7 +63,7 @@ end
 
 # `cancel: ""` leaves that button out. Opens it with the focus on the first field; without one on the action, or on Cancel
 # when the action destroys something.
-pub def dialog(ui : Context, title : String, content : Array(Widget) = [] of Widget, description : String = "", action : String = "OK", cancel : String = "Cancel", destructive : Bool = false, width : Float32 = 400_f32, &on_action : -> Bool) : Dialog
+pub def dialog(ui : Context, title : String, content : Array(Widget) = [] of Widget, description : String = "", action : String = "OK", cancel : String = "Cancel", destructive : Bool = false, width : Float32 = 320_f32, &on_action : -> Bool) : Dialog
   d = Dialog.new(ui, title, description, content, action, cancel, destructive, width, on_action)
   ui.show_modal(d)
   ui.focus(first_field(content) || (destructive ? d.cancel : d.action))

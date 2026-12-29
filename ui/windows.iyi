@@ -29,14 +29,11 @@ lib LibInstance
   fun GetLastError : Int32
 end
 
-# kilim's text is 15 units high and cannot be made smaller everywhere (a text field keeps
-# it), so the window is drawn at 12/15 of its scale: that makes it 12 px.
-SCALE = 0.8_f32
-WM_DPICHANGED = 0x02E0_u32
 WM_COLOR = 0x0320_u32 # WM_DWMCOLORIZATIONCOLORCHANGED
 
-# Before the window is made. Without Segoe UI kilim's own typeface stays.
+# Segoe UI at 12 px (9 pt), before the window is made. Without it kilim's own typeface stays.
 pub def use_segoe_ui : Nil
+  Kilim.font_size = 12_f32
   regular = File.read?("C:/Windows/Fonts/segoeui.ttf")
   bold = File.read?("C:/Windows/Fonts/segoeuib.ttf")
   Kilim.face = Face.new(regular, bold: Face.new(bold)) if regular.is_a?(String) && bold.is_a?(String)
@@ -60,7 +57,6 @@ pub def look_native(win : Window, width : Int32, height : Int32, extra : String 
   win.stylesheet = theme(accent, extra)
   win.palette = win.system_dark? ? DARK : LIGHT
   win.on_system_dark { |dark| win.palette = dark ? DARK : LIGHT }
-  rescale(win)
   d = LibWin.GetDpiForWindow(win.handle) / 96_f32
   outer = LibWin::RectI.new
   inner = LibWin::RectI.new
@@ -70,20 +66,9 @@ pub def look_native(win : Window, width : Int32, height : Int32, extra : String 
   h = (height * d).round.to_i + (outer.bottom - outer.top) - inner.bottom
   LibWin.SetWindowPos(win.handle, Pointer(Void).new(0_u64), 0, 0, w, h, 0x16_u32) # NOMOVE | NOZORDER | NOACTIVATE
   on_message(win) do |msg, wp, lp|
-    # After kilim has set the scale itself.
-    win.after(0) { rescale(win) } if msg == WM_DPICHANGED
     win.stylesheet = theme(accent, extra) if msg == WM_COLOR
     false
   end
-end
-
-def rescale(win : Window) : Nil
-  win.canvas.set_density(LibWin.GetDpiForWindow(win.handle) / 96_f32 * SCALE)
-  win.ui.drop_caches
-  r = LibWin::RectI.new
-  LibWin.GetClientRect(win.handle, pointerof(r))
-  win.ui.resize(r.right / win.density, r.bottom / win.density)
-  win.ui.repaint_all
 end
 
 # A look at every message, after the ones asked for before; true: it is dealt with.

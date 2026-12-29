@@ -30,7 +30,7 @@ Maskeli alan ve tutar kalıpları kilim'in kendi alanıdır; buradaki `input` ve
 - Ekran okuyucu tablonun başlıklarını okur, satırlarını okumaz.
 - Tabloda sütun genişliği fareyle değişmez, aynı anda tek satır seçilir.
 - Metinler Türkçe sıraya göre sıralanır.
-- Yazıyı 9 pt yapmak için pencere kilim'in ölçeğinin 0,8'iyle çizilir; kendi stil kurallarındaki ölçüler de o oranda küçülür.
+- `use_segoe_ui` bütün yazıyı 12 px (9 pt) yapar; kendi stil kurallarındaki ölçüler %100 ölçekte pikseldir.
 - Yalnızca Windows 10'da denendi.
 
 ## Teşekkürler

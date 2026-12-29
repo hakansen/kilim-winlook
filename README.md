@@ -63,7 +63,7 @@ Give a cell its number when its text would sort wrongly: `cell("₺1,250", 1250.
 - A screen reader reads the table's headings but not its rows.
 - The table's columns cannot be resized with the mouse, and one row is selected at a time.
 - Text is sorted in Turkish order: ç after c, ı before i.
-- The window is drawn at 0.8 of kilim's scale to get 9 pt text, so sizes in your own style rules are 0.8 as large.
+- `use_segoe_ui` sets all text to 12 px (9 pt); sizes in your own style rules are pixels at 100 %.
 - Tried on Windows 10 only.
 
 ## Tests

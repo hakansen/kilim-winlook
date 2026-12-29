@@ -19,7 +19,7 @@ pub class Input < Box
     field = @box.as(Widget)
     if lead
       @box.sizing = Kilim.fill
-      field = Kilim.row([lead, @box] of Widget, spacing: 5, sizing: Kilim.fit)
+      field = Kilim.row([lead, @box] of Widget, spacing: 4, sizing: Kilim.fit)
     else
       @box.sizing = Kilim.fit
     end

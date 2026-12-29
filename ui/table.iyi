@@ -81,11 +81,11 @@ pub def sort_key(s : String) : String
   end
 end
 
-UP = Path.new.move_to(1, 6).line_to(5, 2).line_to(9, 6)
-DOWN = Path.new.move_to(1, 2).line_to(5, 6).line_to(9, 2)
-ARROW_W = 10_f32
+UP = Path.new.move_to(1, 5).line_to(4, 2).line_to(7, 5)
+DOWN = Path.new.move_to(1, 2).line_to(4, 5).line_to(7, 2)
+ARROW_W = 8_f32
 # The place of a row's button.
-ACTION_W = 44_f32
+ACTION_W = 35_f32
 
 class Heading < Button
   # 1 ascending, -1 descending, 0 not sorted by.
@@ -107,13 +107,13 @@ class Heading < Button
     b = bounds
     s.paint_background(c, b, s.radius)
     draw_border(c, b, s.radius, s.border_color, s)
-    arrow = @direction == 0 ? 0_f32 : ARROW_W + 6
+    arrow = @direction == 0 ? 0_f32 : ARROW_W + 5
     t = shorten(c, text, b.w - s.padding.l - s.padding.r - arrow, s.font)
     w = c.measure(t, s.font).w
     x = @column.right ? b.x + b.w - s.padding.r - w - arrow : b.x + s.padding.l
     c.text(x, b.y + (b.h - c.line_height(s.font)) / 2, t, s.color, s.font)
-    c.fill_rect(Rect.new(b.x + b.w - 1 / c.density, b.y + 8, 1 / c.density, b.h - 16), c.palette.border)
-    c.stroke_path(@direction > 0 ? UP : DOWN, 1.5, s.color, x + w + 6, b.y + b.h / 2 - 4) unless @direction == 0
+    c.fill_rect(Rect.new(b.x + b.w - 1 / c.density, b.y + 6, 1 / c.density, b.h - 12), c.palette.border)
+    c.stroke_path(@direction > 0 ? UP : DOWN, 1.2, s.color, x + w + 5, b.y + b.h / 2 - 3.5_f32) unless @direction == 0
   end
 
   @column : Column
@@ -282,7 +282,7 @@ class Body < Widget
     return unless @on_action
     b = Rect.new(r.x + r.w - ACTION_W, r.y, ACTION_W, r.h)
     c.fill_rect(b, c.palette.button_hover) if hovered && @hot && place == @hover
-    draw_icon(c, CLOSE, b, s.accent, 14_f32)
+    draw_icon(c, CLOSE, b, s.accent, 11_f32)
   end
 
   def draw_group(c : Canvas, line : Int32, r : Rect, place : Int32) : Nil
@@ -291,15 +291,15 @@ class Body < Widget
     font = s.font.bolder
     x = r.x + s.padding.l + 2
     y = r.y + (r.h - c.line_height(font)) / 2
-    link = g.action.empty? ? 0_f32 : c.measure(g.action, s.font).w + 40
+    link = g.action.empty? ? 0_f32 : c.measure(g.action, s.font).w + 32
     title = shorten(c, g.title, r.w - link - 2 * s.padding.l, font)
     c.text(x, y, title, g.muted ? s.muted : s.color, font)
     return if g.action.empty?
-    b = Rect.new(x + c.measure(title, font).w + 14, r.y, link - 10, r.h)
+    b = Rect.new(x + c.measure(title, font).w + 11, r.y, link - 8, r.h)
     @links[line] = b
     c.fill_rect(b, c.palette.button_hover) if hovered && @hot && place == @hover
-    draw_icon(c, CLOSE, Rect.new(b.x + 2, b.y, 20_f32, b.h), s.accent, 12_f32)
-    c.text(b.x + 24, y, g.action, s.accent, s.font)
+    draw_icon(c, CLOSE, Rect.new(b.x + 2, b.y, 16_f32, b.h), s.accent, 10_f32)
+    c.text(b.x + 19, y, g.action, s.accent, s.font)
   end
 
   pub def handle(e : Event, ui : Context) : Bool

@@ -32,7 +32,7 @@ class Glyphs
 end
 
 # In the middle of r.
-pub def draw_icon(c : Canvas, code : Int32, r : Rect, color : Color, size : Float32 = 16_f32) : Nil
+pub def draw_icon(c : Canvas, code : Int32, r : Rect, color : Color, size : Float32 = 13_f32) : Nil
   font = Font.new(size, face: Glyphs.face)
   text = code.chr.to_s
   m = c.measure(text, font)
@@ -65,7 +65,7 @@ end
 
 # The width of the magnifier's place. kilim cuts a text field's text off at half its left
 # padding on every side, the top too, so the place is left beside the field, not in it.
-LENS_W = 26_f32
+LENS_W = 21_f32
 
 pub class SearchBox < Textbox
   def initialize(placeholder : String)
@@ -88,7 +88,7 @@ pub class SearchBox < Textbox
     super
     c.stroke_round_rect(r, s.radius, s.border_color)
     c.fill_rect(Rect.new(r.x + 1, r.y + r.h - 2, r.w - 2, 2_f32), s.border_color) if focused
-    draw_icon(c, SEARCH, Rect.new(r.x + 4, r.y, LENS_W, r.h), focused ? s.border_color : s.muted, 15_f32)
+    draw_icon(c, SEARCH, Rect.new(r.x + 3, r.y, LENS_W, r.h), focused ? s.border_color : s.muted, 12_f32)
   end
 end
 

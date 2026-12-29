@@ -77,12 +77,12 @@ class Gallery
         Kilim.row([
           button("Save") { nil },
           button("Outline", ButtonVariant::Outline) { nil },
-        ] of Widget, spacing: 8),
+        ] of Widget, spacing: 6),
         Kilim.row([
           button("Ghost", ButtonVariant::Ghost) { nil },
           button("Delete", ButtonVariant::Destructive) { nil },
           button("Disabled", disabled: true) { nil },
-        ] of Widget, spacing: 8),
+        ] of Widget, spacing: 6),
       ] of Widget),
       card("Badge", [
         Kilim.row([
@@ -90,21 +90,21 @@ class Gallery
           badge("Draft", BadgeVariant::Secondary),
           badge("Pending", BadgeVariant::Outline),
           badge("Overdue", BadgeVariant::Destructive),
-        ] of Widget, spacing: 8),
+        ] of Widget, spacing: 6),
       ] of Widget),
       card("Input", [email, broken, price] of Widget),
-    ] of Widget, spacing: 16, sizing: Kilim.fixed(340))
+    ] of Widget, spacing: 13, sizing: Kilim.fixed(272))
     right = card("Table and Dialog", [
       @table,
       Kilim.row([
         button("Add customer") { add_customer },
         button("Delete selected", ButtonVariant::Outline) { remove_selected },
-      ] of Widget, spacing: 8),
+      ] of Widget, spacing: 6),
     ] of Widget, description: "A heading sorts. Select a row with the mouse or the arrow keys.", sizing: Kilim.fill)
     Kilim.column([
       Kilim.row([Kilim.label("kilim-winlook", classes: "title"), Kilim.row(sizing: Kilim.fill), dark] of Widget),
-      Kilim.row([left, right] of Widget, spacing: 16, sizing: Kilim.fill),
-    ] of Widget, padding: 24, spacing: 16)
+      Kilim.row([left, right] of Widget, spacing: 13, sizing: Kilim.fill),
+    ] of Widget, padding: 19, spacing: 13)
   end
 end
 
