@@ -46,7 +46,7 @@ win.run
 |---|---|
 | `ui/windows` | `use_segoe_ui`, `look_native`, `to_corner`, `first_instance?`, `accent` |
 | `ui/theme` | `theme(accent, extra_rules)`, the light and dark colours |
-| `ui/tray` | `Tray.new(win, ico, tip)`, `.item(text) { }`, `.separator`, `.on_click =`, `.notify(title, text)`, `.remove` |
+| `ui/tray` | `Tray.new(win, ico, tip)`, `.item(text, ticked) { }`, `.separator`, `.on_click =`, `.notify(title, text)`, `.remove` |
 | `ui/table` | `table(columns, rows, on_select, on_action)`, `.fill(rows, groups)`, `.selected`, `.on_group_action =`, `.sort_by(i)` |
 | `ui/dialog` | `dialog(win.ui, title, content, action:, cancel:, destructive:) { true }`; stays open while the block returns `false` |
 | `ui/icon` | `icon_button(REFRESH, "Refresh") { }`, `search_box("Search")`, from Segoe MDL2 Assets |
