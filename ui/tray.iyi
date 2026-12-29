@@ -45,6 +45,7 @@ pub class Tray
     @icon = icon(ico, 32)
     @texts = [] of String
     @actions = [] of (-> Nil)?
+    @ticks = [] of (-> Bool)?
     @shown = send(ADD, MESSAGE | ICON | TIP)
     # Explorer has started again, and its new taskbar knows no icons.
     restarted = LibTrayMenu.RegisterWindowMessageW(wide("TaskbarCreated").to_unsafe)
@@ -60,15 +61,17 @@ pub class Tray
     end
   end
 
-  # A row of the right button's menu.
-  pub def item(text : String, &action : -> Nil) : Nil
+  # A row of the right button's menu. `ticked` is asked each time the menu opens.
+  pub def item(text : String, ticked : (-> Bool)? = nil, &action : -> Nil) : Nil
     @texts << text
     @actions << action
+    @ticks << ticked
   end
 
   pub def separator : Nil
     @texts << ""
     @actions << nil
+    @ticks << nil
   end
 
   pub def tip=(s : String) : Nil
@@ -94,7 +97,9 @@ pub class Tray
   def menu : Nil
     m = LibTrayMenu.CreatePopupMenu
     @texts.each_with_index do |text, i|
-      LibTrayMenu.AppendMenuW(m, text.empty? ? 0x800_u32 : 0_u32, (i + 1).to_u64, wide(text).to_unsafe) # MF_SEPARATOR
+      flags = text.empty? ? 0x800_u32 : 0_u32 # MF_SEPARATOR
+      flags = 8_u32 if (f = @ticks[i]) && f.call # MF_CHECKED
+      LibTrayMenu.AppendMenuW(m, flags, (i + 1).to_u64, wide(text).to_unsafe)
     end
     at = Array(Int32).new(2, 0)
     LibTrayMenu.GetCursorPos(at.to_unsafe.as(Void*))
@@ -138,4 +143,5 @@ pub class Tray
   @tip : String
   @texts : Array(String)
   @actions : Array((-> Nil)?)
+  @ticks : Array((-> Bool)?)
 end
